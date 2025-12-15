@@ -13,8 +13,6 @@
 6. [Installation](#6-installation)
 7. [Usage](#7-usage)
 8. [Running with Docker](#8-running-with-docker)
-9. [Glossary](#9-glossary)
-10. [Future improvements](#10-future-improvements)
 
 ---
 
@@ -225,31 +223,6 @@ python main.py --InputPath "../data/input/*.pdf" --Query "Summarize Table 2"
 docker build -t multimodal-rag .
 docker run -it --env-file .env -v $(pwd)/data:/data multimodal-rag /data/input/
 ```
-
----
-
-## 9. Glossary
-
-- **RAG** — Retrieval-Augmented Generation.
-- **Embedding** — numeric vector representing meaning.
-- **Document** — LangChain's wrapper for a chunk of content + metadata.
-- **Vector Store** — collection of documents searchable by embedding similarity.
-- **Top-K** — the K most similar chunks returned by the retriever.
-- **Reranker** — second-stage filter that re-scores retrieved chunks using an LLM (here: `LLMListwiseRerank`).
-- **LCEL** — LangChain Expression Language; the `|`-pipe syntax for composing chains.
-- **Synthesizer** — the LLM step at the end of the chain that turns retrieved chunks + the question into a final answer.
-
----
-
-## 10. Future improvements
-
-- Support file types beyond PDF (DOCX, HTML, Markdown).
-- Retrieval performance evaluation (RAGAS, custom test sets).
-- Swap `InMemoryVectorStore` for a persistent backend (Pinecone, Weaviate, Qdrant, PGVector).
-- Try alternative rerankers (Cohere Rerank, Jina, BGE).
-- Migrate the LCEL chain to **LangGraph** for stateful, multi-step agentic behavior (conversation memory, tool use, query planning).
-- Explore **GraphRAG** and **AgenticRAG** patterns.
-- Cloud deployment (FastAPI + serverless or container).
 
 ---
 
