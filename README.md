@@ -10,12 +10,11 @@
 3. [Which SDKs / libraries does it use?](#3-which-sdks--libraries-does-it-use)
 4. [How the system works (end-to-end)](#4-how-the-system-works-end-to-end)
 5. [Project structure](#5-project-structure)
-6. [Code walkthrough](#6-code-walkthrough)
-7. [Installation](#7-installation)
-8. [Usage](#8-usage)
-9. [Running with Docker](#9-running-with-docker)
-10. [Glossary](#10-glossary)
-11. [Future improvements](#11-future-improvements)
+6. [Installation](#6-installation)
+7. [Usage](#7-usage)
+8. [Running with Docker](#8-running-with-docker)
+9. [Glossary](#9-glossary)
+10. [Future improvements](#10-future-improvements)
 
 ---
 
@@ -164,47 +163,7 @@ multimodal-semantic-RAG/
 
 ---
 
-## 6. Code walkthrough
-
-The whole project is just **two files**.
-
-### `src/main.py`
-The CLI entry point:
-1. Parses `--InputPath` and optional `--Query` args.
-2. Builds a `QueryEngine`.
-3. Lists supported PDFs in the input path.
-4. Builds the LCEL retrieval chain (this is where all the heavy work happens — parsing, summarizing, embedding).
-5. Either runs the single `--Query` and exits, or enters an **interactive loop** prompting the user for queries.
-
-### `src/tools.py`
-Contains three classes:
-
-**`DocProcessor`** — handles document ingestion and produces LangChain `Document` objects:
-- `retrieve_or_prompt_api_key()` — loads `OPENAI_API_KEY` from `.env` or asks interactively via `getpass`.
-- `get_semantic_documents()` — `PyMuPDFLoader` → joins all pages → `SemanticChunker` produces meaning-based chunks.
-- `extract_tables_from_files()` / `get_table_summaries()` / `get_table_documents()` — Camelot extracts tables → each table's HTML is summarized by GPT-4o-mini → wrapped as a `Document` with `type=table`.
-- `extract_images_from_files()` / `get_image_summaries()` / `get_image_documents()` — PyMuPDF extracts raw PNGs → each image is sent to GPT-4o-mini vision (base64 data URL) → summary wrapped as a `Document` with `type=image`. Has retry-with-backoff (3 attempts) for transient API errors.
-
-**`QueryEngine`** — builds the final LCEL chain:
-- `build_recursive_retriever()` runs in 6 logged steps:
-  1. Build semantic text documents
-  2. Extract + summarize image documents
-  3. Extract + summarize table documents
-  4. Embed everything into an `InMemoryVectorStore` with `OpenAIEmbeddings` → expose as a top-10 retriever
-  5. Wrap the retriever with `ContextualCompressionRetriever` + `LLMListwiseRerank` (top_n=3) for LLM reranking
-  6. Compose the final LCEL chain:
-     ```python
-     {"context": retriever | format_docs, "question": RunnablePassthrough()}
-       | prompt
-       | llm
-       | StrOutputParser()
-     ```
-
-**`Logger`** — file + stream logging utility writing to `RAG_log.log`.
-
----
-
-## 7. Installation
+## 6. Installation
 
 ### Prerequisites
 - Python 3.10+
@@ -234,7 +193,7 @@ OPENAI_API_KEY=sk-...your-key-here...
 
 ---
 
-## 8. Usage
+## 7. Usage
 
 Place your PDFs in `data/input/` (or anywhere). Then run:
 
@@ -260,7 +219,7 @@ python main.py --InputPath "../data/input/*.pdf" --Query "Summarize Table 2"
 
 ---
 
-## 9. Running with Docker
+## 8. Running with Docker
 
 ```bash
 docker build -t multimodal-rag .
@@ -269,7 +228,7 @@ docker run -it --env-file .env -v $(pwd)/data:/data multimodal-rag /data/input/
 
 ---
 
-## 10. Glossary
+## 9. Glossary
 
 - **RAG** — Retrieval-Augmented Generation.
 - **Embedding** — numeric vector representing meaning.
@@ -282,7 +241,7 @@ docker run -it --env-file .env -v $(pwd)/data:/data multimodal-rag /data/input/
 
 ---
 
-## 11. Future improvements
+## 10. Future improvements
 
 - Support file types beyond PDF (DOCX, HTML, Markdown).
 - Retrieval performance evaluation (RAGAS, custom test sets).
